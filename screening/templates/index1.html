@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Register - AI Resume Screening</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f5f7fa; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+    .container { background: white; padding: 30px 40px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); width: 350px; }
+    h2 { text-align: center; margin-bottom: 20px; color: #333; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+    input { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 5px; font-size: 1em; }
+    button { width: 100%; padding: 12px; background-color: #007bff; border: none; color: white; font-size: 1em; border-radius: 5px; cursor: pointer; }
+    button:hover { background-color: #0056b3; }
+    .error { color: red; margin-bottom: 10px; }
+    .success { color: green; text-align: center; margin-top: 15px; }
+    .link-back {
+      display: block;
+      margin-top: 15px;
+      text-align: center;
+      color: #007bff;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .link-back:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Register</h2>
+    <div class="error" id="errorMsg"></div>
+    <div class="success" id="successMsg"></div>
+    <form id="registerForm">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" name="name" required />
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required />
+
+      <label for="organization">Organization</label>
+      <input type="text" id="organization" name="organization" required />
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required />
+
+      <label for="confirmPassword">Confirm Password</label>
+      <input type="password" id="confirmPassword" name="confirmPassword" required />
+
+      <button type="submit">Register</button>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById('registerForm');
+    const errorMsg = document.getElementById('errorMsg');
+    const successMsg = document.getElementById('successMsg');
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      errorMsg.textContent = '';
+      successMsg.textContent = '';
+
+      // Use form.elements to access inputs by name
+      const name = form.elements['name'].value.trim();
+      const email = form.elements['email'].value.trim();
+      const organization = form.elements['organization'].value.trim();
+      const password = form.elements['password'].value;
+      const confirmPassword = form.elements['confirmPassword'].value;
+
+      if (password !== confirmPassword) {
+        errorMsg.textContent = 'Passwords do not match.';
+        return;
+      }
+      if (password.length < 6) {
+        errorMsg.textContent = 'Password must be at least 6 characters.';
+        return;
+      }
+
+      try {
+        const res = await fetch('http://localhost:3000/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, organization, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          errorMsg.textContent = data.error || 'Registration failed.';
+        } else {
+          successMsg.textContent = data.message;
+          form.reset();
+        }
+      } catch (err) {
+        errorMsg.textContent = 'Server error. Please try again later.';
+      }
+    });
+  </script>
+</body>
+</html>
